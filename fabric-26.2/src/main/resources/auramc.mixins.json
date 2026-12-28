@@ -1,0 +1,34 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.auramc.mod.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "client.MinecraftMixin",
+    "font.BitmapImageMixin",
+    "font.BitmapProviderMixin",
+    "font.FontManagerMixin",
+    "gui.BossHealthOverlayMixin",
+    "gui.CursorTypeAccessor",
+    "gui.GuiGraphicsAccessor",
+    "gui.GuiRendererMixin",
+    "gui.HudMixin",
+    "gui.ToastManagerMixin",
+    "input.KeyMappingMixin",
+    "narrator.GameNarratorMixin",
+    "narrator.OptionsListMixin",
+    "network.ClientCommonPacketListenerMixin",
+    "network.ClientPacketListenerMixin",
+    "network.DiscardedPayloadMixin",
+    "pack.BuiltInPackSourceMixin",
+    "pack.OptionsMixin",
+    "pack.PackRepositoryMixin",
+    "render.LivingEntityRendererMixin",
+    "title.DisconnectedScreenMixin",
+    "title.GuiMixin",
+    "title.TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

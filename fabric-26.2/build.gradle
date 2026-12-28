@@ -1,0 +1,33 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+evaluationDependsOn(':common')
+
+base {
+    archivesName = "auramc-mod-fabric-${minecraft_version}"
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    compileOnly project(':common')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+processResources {
+    def properties = [version: project.version]
+    inputs.properties(properties)
+    filesMatching('fabric.mod.json') {
+        expand(properties)
+    }
+}
+
+jar {
+    archiveVersion = ''
+    from project(':common').sourceSets.main.output
+    from(rootProject.file('LICENSE'))
+}
