@@ -1,0 +1,129 @@
+import groovy.json.JsonOutput
+
+def obfuscated = minecraft_version.startsWith('1.')
+
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+evaluationDependsOn(':common')
+
+def versionOrder = { String version ->
+    (version.tokenize('.') + ['0', '0']).take(3).inject(0) { order, part -> order * 100 + (part as int) }
+}
+def sharedSources = rootProject.file('client/src').listFiles().findAll { layer ->
+    if (layer.name == 'main') {
+        return true
+    }
+    def (first, last) = layer.name.split('-')
+    versionOrder(project.name) in versionOrder(first)..versionOrder(last)
+}.collect { new File(it, 'java') }.sort()
+
+def commonClasses = project(':common').sourceSets.main.output
+def license = rootProject.file('LICENSE')
+def identity = [
+        'Implementation-Title'  : 'auramc',
+        'Implementation-Version': project.version
+]
+
+base {
+    archivesName = "auramc-mod-fabric-${project.name}"
+}
+
+repositories {
+    maven {
+        name = 'Forge'
+        url = 'https://maven.minecraftforge.net/'
+        content {
+            includeGroup 'net.minecraftforge'
+        }
+    }
+    mavenCentral()
+}
+
+sourceSets {
+    main {
+        java.srcDirs sharedSources
+        resources.srcDir rootProject.file('client/src/main/resources')
+    }
+    ['fabric', 'forge'].each { loader ->
+        create(loader) {
+            java.srcDirs = [rootProject.file("${loader}/src/main/java")]
+            resources.srcDirs = [rootProject.file("${loader}/src/main/resources")]
+            compileClasspath += main.output + main.compileClasspath
+        }
+    }
+}
+
+configurations.named('forgeCompileClasspath') {
+    attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    if (obfuscated) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${loader_version}"
+    }
+    compileOnly project(':common')
+    compileOnly "org.jspecify:jspecify:${jspecify_version}"
+    ['javafmllanguage', 'fmlcore', 'fmlloader'].each {
+        forgeCompileOnly "net.minecraftforge:${it}:${minecraft_version}-${forge_version}"
+    }
+    forgeCompileOnly "net.minecraftforge:forgespi:${forge_spi_version}"
+    forgeCompileOnly "org.apache.maven:maven-artifact:${maven_artifact_version}"
+}
+
+tasks.named('processResources') {
+    def mixins = []
+    sourceSets.main.java.matching { include 'net/auramc/mod/client/mixin/**' }.visit {
+        if (!it.directory) {
+            mixins << (it.path - 'net/auramc/mod/client/mixin/' - '.java').replace('/', '.')
+        }
+    }
+    def values = [mixins: JsonOutput.toJson(mixins.sort())]
+    inputs.properties(values)
+    filesMatching('auramc.mixins.json') {
+        expand(values)
+    }
+}
+
+def loaderMetadata = [
+        fabric: [
+                minecraft_range: minecraft_range
+        ],
+        forge : [
+                forge_minecraft_range: forge_minecraft_range,
+                forge_loader_range   : forge_loader_range,
+                pack_formats         : pack_formats
+        ]
+]
+loaderMetadata.each { loader, metadata ->
+    def values = metadata + [
+            version     : project.version.toString(),
+            release_file: "auramc-mod-${loader}-${project.name}.jar".toString()
+    ]
+    tasks.named("process${loader.capitalize()}Resources") {
+        inputs.properties(values)
+        expand(values)
+    }
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion = ''
+}
+
+tasks.named('jar') {
+    from commonClasses, sourceSets.fabric.output, license
+    manifest.attributes(identity)
+}
+
+def forgeJar = tasks.register('forgeJar', Jar) {
+    archiveBaseName = "auramc-mod-forge-${project.name}"
+    from commonClasses, sourceSets.main.output, sourceSets.forge.output, license
+    manifest.attributes(identity + [MixinConfigs: 'auramc.mixins.json'])
+}
+
+tasks.named('assemble') {
+    dependsOn forgeJar
+}

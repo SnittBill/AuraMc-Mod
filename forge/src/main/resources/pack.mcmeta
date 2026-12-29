@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "AuraMc-Mod",
+    ${pack_formats}
+  }
+}

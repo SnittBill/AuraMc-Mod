@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "auramc",
+  "version": "${version}",
+  "name": "AuraMc-Mod",
+  "description": "Клиентский мод сети AuraMC: меню, карта, худы и гардероб рисуются без задержек, ресурспак включается сам, способности назначаются на любые клавиши командой /mod.",
+  "authors": [
+    "AuraMC - Framan"
+  ],
+  "contact": {
+    "homepage": "https://aura-game.pro",
+    "sources": "https://github.com/SnittBill/AuraMc-Mod",
+    "issues": "https://github.com/SnittBill/AuraMc-Mod/issues"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "auramc.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.auramc.mod.fabric.AuraFabricMod"
+    ]
+  },
+  "mixins": [
+    "auramc.mixins.json"
+  ],
+  "custom": {
+    "auramc:release_file": "${release_file}"
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_range}",
+    "java": ">=21"
+  }
+}

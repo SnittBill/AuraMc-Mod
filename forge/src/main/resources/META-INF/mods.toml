@@ -1,0 +1,25 @@
+modLoader = "javafml"
+loaderVersion = "${forge_loader_range}"
+license = "All rights reserved"
+issueTrackerURL = "https://github.com/SnittBill/AuraMc-Mod/issues"
+clientSideOnly = true
+
+[[mods]]
+modId = "auramc"
+version = "${version}"
+displayName = "AuraMc-Mod"
+displayURL = "https://aura-game.pro"
+authors = "AuraMC - Framan"
+logoFile = "auramc.png"
+displayTest = "IGNORE_ALL_VERSION"
+description = "Клиентский мод сети AuraMC: меню, карта, худы и гардероб рисуются без задержек, ресурспак включается сам, способности назначаются на любые клавиши командой /mod."
+
+[modproperties.auramc]
+release_file = "${release_file}"
+
+[[dependencies.auramc]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${forge_minecraft_range}"
+ordering = "NONE"
+side = "CLIENT"

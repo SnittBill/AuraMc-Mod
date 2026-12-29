@@ -11,7 +11,3 @@ dependencies {
     compileOnly "org.joml:joml:${joml_version}"
     compileOnly "org.slf4j:slf4j-api:${slf4j_version}"
 }
-
-tasks.withType(JavaCompile).configureEach {
-    options.release = 21
-}

@@ -19,11 +19,13 @@ jobs:
         with:
           java-version: '25'
           distribution: microsoft
+      - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x gradlew && ./gradlew build
       - uses: actions/upload-artifact@v7
         with:
-          name: auramc-mod-fabric-26.2
-          path: fabric-26.2/build/libs/auramc-mod-fabric-26.2.jar
+          name: auramc-mod
+          path: versions/*/build/libs/auramc-mod-*.jar
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -37,8 +39,11 @@ jobs:
         run: grep -qx "mod_version=${GITHUB_REF_NAME#v}" gradle.properties
       - uses: actions/download-artifact@v7
         with:
-          name: auramc-mod-fabric-26.2
+          name: auramc-mod
+          path: jars
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" auramc-mod-fabric-26.2.jar --title "AuraMc-Mod ${GITHUB_REF_NAME#v}" --generate-notes
+        run: |
+          find jars -name '*.jar' -exec mv {} . \;
+          gh release create "$GITHUB_REF_NAME" auramc-mod-*.jar --title "AuraMc-Mod ${GITHUB_REF_NAME#v}" --generate-notes

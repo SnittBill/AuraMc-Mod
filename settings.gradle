@@ -11,4 +11,4 @@ pluginManagement {
 rootProject.name = 'auramc-mod'
 
 include 'common'
-include 'fabric-26.2'
+file('versions').list().sort().each { include "versions:$it" }
