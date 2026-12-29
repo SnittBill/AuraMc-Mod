@@ -3,6 +3,7 @@ package net.auramc.mod.client.mixin.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.auramc.mod.client.AuraClient;
 import net.auramc.mod.client.adapter.ModelOutput;
+import net.auramc.mod.client.adapter.WearerStates;
 import net.auramc.mod.menu.FittingDoll;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -31,8 +32,8 @@ abstract class LivingEntityRendererMixin {
     private void auramc$submitWardrobe(LivingEntityRenderState state, PoseStack poses, SubmitNodeCollector collector,
                                        CameraRenderState camera, CallbackInfo callback) {
         if (state instanceof AvatarRenderState avatar && !avatar.isSpectator) {
-            AuraClient.get().wardrobeRenderer().submit(avatar, avatar.id, avatar.lightCoords, avatar.outlineColor, poses,
-                    new ModelOutput(collector));
+            AuraClient.get().wardrobeRenderer().submit(WearerStates.of(avatar, avatar.id), avatar.lightCoords,
+                    avatar.outlineColor, poses, new ModelOutput(collector));
         }
     }
 

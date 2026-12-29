@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.auramc.mod.AuraMc;
 import net.auramc.mod.client.adapter.GameResources;
 import net.auramc.mod.client.adapter.GuiCanvas;
+import net.auramc.mod.client.adapter.Pixels;
 import net.auramc.mod.client.adapter.WindowCursor;
 import net.auramc.mod.client.platform.ResourceState;
 import net.minecraft.server.packs.resources.Resource;
@@ -67,7 +68,7 @@ public final class MenuCursor {
         try (GLFWImage cursorImage = GLFWImage.malloc()) {
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
-                    int argb = image.getPixel(x / zoom, y / zoom);
+                    int argb = Pixels.argb(image, x / zoom, y / zoom);
                     pixels.put((byte) (argb >> 16)).put((byte) (argb >> 8)).put((byte) argb).put((byte) (argb >>> 24));
                 }
             }

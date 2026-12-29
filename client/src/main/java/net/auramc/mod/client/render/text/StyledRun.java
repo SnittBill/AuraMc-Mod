@@ -1,5 +1,6 @@
 package net.auramc.mod.client.render.text;
 
+import net.auramc.mod.client.adapter.TextShadows;
 import net.auramc.mod.client.adapter.TextStyles;
 import net.auramc.mod.frame.GlyphRun;
 import net.minecraft.network.chat.Component;
@@ -17,7 +18,7 @@ public record StyledRun(GlyphRun run, Style style) {
             style = TextStyles.withFont(style, run.font());
         }
         if (run.shadow() != GlyphRun.UNSET) {
-            style = style.withShadowColor(run.shadow());
+            style = TextShadows.withColor(style, run.shadow());
         }
         if (run.has(GlyphRun.BOLD)) {
             style = style.withBold(true);

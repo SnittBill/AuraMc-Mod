@@ -2,6 +2,7 @@ package net.auramc.mod.client.title;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.auramc.mod.AuraMc;
+import net.auramc.mod.client.adapter.Pixels;
 import net.auramc.mod.client.adapter.RgbaTexture;
 import net.auramc.mod.draw.Texture;
 import net.auramc.mod.title.TitlePictures;
@@ -51,7 +52,7 @@ final class BundledPictures implements TitlePictures {
         for (int y = 0; y < height; y++) {
             picture.getRGB(0, y, width, 1, row, 0, width);
             for (int x = 0; x < width; x++) {
-                image.setPixel(x, y, row[x]);
+                Pixels.set(image, x, y, row[x]);
             }
         }
         return image;

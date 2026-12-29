@@ -22,6 +22,8 @@
 | 1.21.6 – 1.21.8 | `auramc-mod-fabric-1.21.8.jar` | `auramc-mod-forge-1.21.8.jar` |
 | 1.21.5 | `auramc-mod-fabric-1.21.5.jar` | `auramc-mod-forge-1.21.5.jar` |
 | 1.21.4 | `auramc-mod-fabric-1.21.4.jar` | `auramc-mod-forge-1.21.4.jar` |
+| 1.21.2 – 1.21.3 | `auramc-mod-fabric-1.21.3.jar` | `auramc-mod-forge-1.21.3.jar` |
+| 1.21 – 1.21.1 | `auramc-mod-fabric-1.21.1.jar` | `auramc-mod-forge-1.21.1.jar` |
 
 ## Установка
 

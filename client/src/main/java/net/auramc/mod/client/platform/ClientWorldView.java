@@ -1,5 +1,6 @@
 package net.auramc.mod.client.platform;
 
+import net.auramc.mod.client.adapter.FrameTime;
 import net.auramc.mod.client.adapter.PlayerSkins;
 import net.auramc.mod.client.render.BorrowedTexture;
 import net.auramc.mod.draw.Texture;
@@ -41,7 +42,7 @@ final class ClientWorldView implements WorldView {
 
     private static float partialTick(Minecraft minecraft, Entity entity) {
         boolean frozen = minecraft.level.tickRateManager().isEntityFrozen(entity);
-        return minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(!frozen);
+        return FrameTime.partialTick(frozen);
     }
 
     @Override

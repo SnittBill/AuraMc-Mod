@@ -1,12 +1,11 @@
 package net.auramc.mod.client.render.model;
 
 import com.mojang.math.Axis;
-import net.auramc.mod.client.adapter.ItemModels;
+import net.auramc.mod.client.adapter.ItemModel;
 import net.auramc.mod.client.adapter.ModelOutput;
 import net.auramc.mod.menu.model.MenuModel;
 import net.auramc.mod.menu.model.ModelPose;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,8 +15,8 @@ record ItemModelSource(ItemStack stack, ItemDisplayContext context) implements M
 
     @Override
     public Optional<RenderedModel> extract(MenuModel model, float angle) {
-        ItemStackRenderState state = ItemModels.resolve(stack, context, Minecraft.getInstance().player);
-        if (state.isEmpty()) {
+        ItemModel item = ItemModel.of(stack, context, Minecraft.getInstance().player);
+        if (item.isEmpty()) {
             return Optional.empty();
         }
         ModelPose pose = model.pose();
@@ -27,7 +26,7 @@ record ItemModelSource(ItemStack stack, ItemDisplayContext context) implements M
             poses.mulPose(pose.rotation());
             poses.scale(pose.scale(), pose.scale(), pose.scale());
             poses.mulPose(Axis.YP.rotationDegrees(180));
-            output.submitItem(state, poses, RenderedModel.FULL_BRIGHT, ModelOutput.NO_OUTLINE);
+            output.submitItem(item, poses, RenderedModel.FULL_BRIGHT, ModelOutput.NO_OUTLINE);
         });
     }
 }

@@ -3,6 +3,7 @@ package net.auramc.mod.client.platform;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.auramc.mod.AuraMc;
 import net.auramc.mod.client.adapter.GameResources;
+import net.auramc.mod.client.adapter.Pixels;
 import net.auramc.mod.draw.Image;
 import net.auramc.mod.platform.Resources;
 import net.minecraft.server.packs.resources.Resource;
@@ -30,7 +31,7 @@ final class ClientResources implements Resources {
     @Override
     public Image decode(byte[] png) {
         try (NativeImage image = NativeImage.read(png)) {
-            return new Image(image.getWidth(), image.getHeight(), image.getPixels());
+            return new Image(image.getWidth(), image.getHeight(), Pixels.argb(image));
         } catch (IOException e) {
             throw new IllegalArgumentException("Malformed image", e);
         }

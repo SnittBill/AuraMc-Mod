@@ -1,14 +1,12 @@
 package net.auramc.mod.client.render.wardrobe;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.auramc.mod.client.adapter.ItemModel;
 import net.auramc.mod.client.adapter.ModelOutput;
 import net.auramc.mod.client.platform.ResourceState;
 import net.auramc.mod.wardrobe.Wardrobe;
 import net.auramc.mod.wardrobe.Wearer;
 import net.auramc.mod.wardrobe.WearerMotion;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.world.entity.Pose;
 
 public final class WardrobeRenderer {
 
@@ -25,18 +23,18 @@ public final class WardrobeRenderer {
         this.resources = resources;
     }
 
-    public void submit(HumanoidRenderState state, int entityId, int light, int outlineColor, PoseStack poses,
+    public void submit(WearerState state, int light, int outlineColor, PoseStack poses,
                        ModelOutput output) {
-        if (!isVisible(state, entityId)) {
+        if (!isVisible(state)) {
             return;
         }
         poses.pushPose();
-        poses.scale(state.scale, state.scale, state.scale);
-        if (state.isCrouching) {
+        poses.scale(state.scale(), state.scale(), state.scale());
+        if (state.crouching()) {
             poses.translate(0, CROUCH_OFFSET, 0);
         }
-        wardrobe.render(wearer(state, entityId), (rig, bone, pose, glowing) -> {
-            ItemStackRenderState model = RigModels.of(rig, resources.generation()).bones().get(bone);
+        wardrobe.render(wearer(state), (rig, bone, pose, glowing) -> {
+            ItemModel model = RigModels.of(rig, resources.generation()).bones().get(bone);
             if (model != null) {
                 poses.pushPose();
                 poses.mulPose(pose);
@@ -47,15 +45,14 @@ public final class WardrobeRenderer {
         poses.popPose();
     }
 
-    private boolean isVisible(HumanoidRenderState state, int entityId) {
-        boolean upright = state.pose == Pose.STANDING || state.pose == Pose.CROUCHING;
-        return wardrobe.isWearing(entityId) && !state.isInvisible && upright;
+    private boolean isVisible(WearerState state) {
+        return state.visible() && wardrobe.isWearing(state.entityId());
     }
 
-    private Wearer wearer(HumanoidRenderState state, int entityId) {
-        WearerMotion motion = WearerMotion.of(state.walkAnimationSpeed > WALKING_SPEED,
-                flightDetector.isFlying(entityId, state.ageInTicks), state.isFallFlying);
-        return new Wearer(entityId, state.ageInTicks, state.bodyRot, state.bodyRot + state.yRot, state.xRot,
-                state.isCrouching, motion);
+    private Wearer wearer(WearerState state) {
+        WearerMotion motion = WearerMotion.of(state.walkingSpeed() > WALKING_SPEED,
+                flightDetector.isFlying(state.entityId(), state.age()), state.gliding());
+        return new Wearer(state.entityId(), state.age(), state.bodyYaw(), state.headYaw(), state.headPitch(),
+                state.crouching(), motion);
     }
 }

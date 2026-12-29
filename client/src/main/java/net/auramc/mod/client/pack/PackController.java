@@ -2,6 +2,7 @@ package net.auramc.mod.client.pack;
 
 import net.auramc.mod.AuraMc;
 import net.auramc.mod.client.adapter.Game;
+import net.auramc.mod.client.adapter.PackAssembly;
 import net.auramc.mod.pack.PackManager;
 import net.auramc.mod.pack.PackVariant;
 import net.minecraft.client.Minecraft;
@@ -75,7 +76,7 @@ public final class PackController {
             archives.open(pack, opened.size(), file).ifPresent(opened::add);
         }
         AuraMc.LOGGER.info("Resource pack {}: {} files", packs.variant().key(), opened.size());
-        return opened;
+        return PackAssembly.complete(opened);
     }
 
     public void onSelectionChanged(PackRepository repository, List<String> savedIds) {
