@@ -5,15 +5,20 @@ import net.auramc.mod.client.AuraClient;
 import net.auramc.mod.client.adapter.Game;
 import net.auramc.mod.client.adapter.GuiCanvas;
 import net.auramc.mod.client.adapter.KeyPress;
+import net.auramc.mod.client.adapter.TypedCharacter;
 import net.auramc.mod.client.gui.WindowView;
 import net.auramc.mod.pack.PackVariant;
+import net.auramc.mod.title.AddressField;
 import net.auramc.mod.title.TitleActions;
 import net.auramc.mod.title.TitleMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.Optional;
 
 public final class TitleMenuController implements TitleActions {
 
@@ -27,7 +32,7 @@ public final class TitleMenuController implements TitleActions {
         client.packs().refresh();
         String version = AuraMc.MOD_NAME + " " + client.version() + "  -  Minecraft " + Game.versionName();
         menu = new TitleMenu(this, new BundledPictures(), client.platform().textures(), client.packs(),
-                client.updater(), version);
+                client.updater(), client.addresses(), version);
     }
 
     public void draw(GuiCanvas canvas) {
@@ -46,15 +51,47 @@ public final class TitleMenuController implements TitleActions {
         }
     }
 
+    public boolean typeCharacter(TypedCharacter character) {
+        menu.textInput().ifPresent(field -> field.type(character.codePoint()));
+        return true;
+    }
+
     public boolean pressKey(KeyPress press) {
+        Optional<AddressField> input = menu.textInput();
+        if (input.isPresent() && edit(input.get(), press)) {
+            return true;
+        }
         switch (press.key()) {
             case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_RIGHT -> menu.moveFocus(1);
             case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_LEFT -> menu.moveFocus(-1);
             case GLFW.GLFW_KEY_TAB -> menu.moveFocus(press.hasShift() ? -1 : 1);
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> menu.press();
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> menu.submit();
             case GLFW.GLFW_KEY_ESCAPE -> menu.goBack();
             default -> {
                 return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean edit(AddressField field, KeyPress press) {
+        if (press.isPaste()) {
+            field.insert(minecraft.keyboardHandler.getClipboard());
+            return true;
+        }
+        if (press.isSelectAll()) {
+            field.selectAll();
+            return true;
+        }
+        switch (press.key()) {
+            case GLFW.GLFW_KEY_BACKSPACE -> field.eraseBefore();
+            case GLFW.GLFW_KEY_DELETE -> field.eraseAfter();
+            case GLFW.GLFW_KEY_LEFT -> field.moveCaret(-1);
+            case GLFW.GLFW_KEY_RIGHT -> field.moveCaret(1);
+            case GLFW.GLFW_KEY_HOME -> field.moveToStart();
+            case GLFW.GLFW_KEY_END -> field.moveToEnd();
+            default -> {
+                return press.key() == GLFW.GLFW_KEY_SPACE;
             }
         }
         return true;
@@ -71,8 +108,13 @@ public final class TitleMenuController implements TitleActions {
     }
 
     @Override
-    public void play() {
-        AuraServer.join(screen);
+    public boolean isValidAddress(String address) {
+        return ServerAddress.isValidAddress(address);
+    }
+
+    @Override
+    public void join(String address) {
+        ServerJoin.start(screen, address);
     }
 
     @Override

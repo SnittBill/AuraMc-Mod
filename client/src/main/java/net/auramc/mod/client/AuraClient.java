@@ -12,6 +12,7 @@ import net.auramc.mod.client.render.wardrobe.WardrobeRenderer;
 import net.auramc.mod.hud.HudLayout;
 import net.auramc.mod.pack.PackManager;
 import net.auramc.mod.session.AuraSession;
+import net.auramc.mod.title.AddressHistory;
 import net.auramc.mod.update.ModUpdater;
 import net.auramc.mod.update.ModVersion;
 import net.minecraft.client.Minecraft;
@@ -30,6 +31,7 @@ public final class AuraClient {
     private final HudLayout hudLayout;
     private final MinecraftPlatform platform;
     private final AuraSession session;
+    private final AddressHistory addresses;
     private final PackManager packs;
     private final PackController packController;
     private final ModUpdater updater;
@@ -42,6 +44,7 @@ public final class AuraClient {
         hudLayout = new HudLayout(directory);
         platform = new MinecraftPlatform(resources, hudLayout);
         session = new AuraSession(platform, hudLayout);
+        addresses = new AddressHistory(directory);
         packs = new PackManager(directory, environment.gameDirectory(), Game.protocolVersion());
         packController = new PackController(packs, environment.sodiumLoaded());
         updater = new ModUpdater(directory.resolve(UPDATE_DIRECTORY), environment.modFile(),
@@ -62,6 +65,7 @@ public final class AuraClient {
     private void start() {
         AuraMc.LOGGER.info("{} {}", AuraMc.MOD_NAME, version);
         hudLayout.load();
+        addresses.load();
         packs.start();
         updater.check();
     }
@@ -72,6 +76,10 @@ public final class AuraClient {
 
     public AuraSession session() {
         return session;
+    }
+
+    public AddressHistory addresses() {
+        return addresses;
     }
 
     public PackManager packs() {

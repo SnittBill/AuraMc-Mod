@@ -53,6 +53,10 @@ final class TitleButtons {
         return next;
     }
 
+    Optional<TitleButton> focused() {
+        return Optional.ofNullable(focused);
+    }
+
     Optional<TitleButton> active() {
         return placed.stream().filter(this::isActive).map(PlacedButton::button).findFirst();
     }

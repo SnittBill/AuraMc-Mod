@@ -2,10 +2,12 @@ package net.auramc.mod.client.mixin.title;
 
 import net.auramc.mod.client.adapter.GuiCanvas;
 import net.auramc.mod.client.adapter.KeyPress;
+import net.auramc.mod.client.adapter.TypedCharacter;
 import net.auramc.mod.client.title.TitleMenuController;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -67,5 +69,10 @@ abstract class TitleScreenMixin extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         return auramc$controller().pressKey(new KeyPress(event)) || super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        return auramc$controller().typeCharacter(new TypedCharacter(event));
     }
 }

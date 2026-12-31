@@ -7,6 +7,8 @@ import net.auramc.mod.pack.PackManager;
 import net.auramc.mod.platform.Textures;
 import net.auramc.mod.update.ModUpdater;
 
+import java.util.Optional;
+
 public final class TitleMenu {
 
     private static final double LOGO_WIDTH = 246;
@@ -23,20 +25,27 @@ public final class TitleMenu {
     private final TitleButtons buttons = new TitleButtons();
     private final TitleBackground background;
     private final MainPage mainPage;
+    private final AddressPage addressPage;
     private final PackPage packPage;
     private TitlePage page;
     private TitlePicture logo;
     private double drawnAt;
 
     public TitleMenu(TitleActions actions, TitlePictures pictures, Textures textures, PackManager packs,
-                     ModUpdater updater, String version) {
+                     ModUpdater updater, AddressHistory addresses, String version) {
         this.actions = actions;
         this.pictures = pictures;
         this.version = version;
         background = new TitleBackground(pictures, textures, packs.launches());
-        mainPage = new MainPage(actions, packs, new UpdateRow(updater, actions), this::openPackPage);
+        mainPage = new MainPage(actions, packs, new UpdateRow(updater, actions), this::openAddressPage,
+                this::openPackPage);
+        addressPage = new AddressPage(actions, packs, addresses, this::openMainPage);
         packPage = new PackPage(actions, packs, pictures, this::openMainPage);
         page = mainPage;
+    }
+
+    private void openAddressPage() {
+        open(addressPage);
     }
 
     private void openPackPage() {
@@ -57,10 +66,20 @@ public final class TitleMenu {
     }
 
     public void press() {
-        buttons.active().ifPresent(button -> {
-            actions.playClickSound();
-            page.press(button);
-        });
+        buttons.active().ifPresent(this::press);
+    }
+
+    public void submit() {
+        buttons.focused().or(page::defaultButton).or(buttons::active).ifPresent(this::press);
+    }
+
+    private void press(TitleButton button) {
+        actions.playClickSound();
+        page.press(button);
+    }
+
+    public Optional<AddressField> textInput() {
+        return page.textInput();
     }
 
     public void moveFocus(int direction) {
@@ -69,7 +88,7 @@ public final class TitleMenu {
 
     public void goBack() {
         if (page != mainPage) {
-            openMainPage();
+            page.press(TitleButton.BACK);
         }
     }
 
@@ -106,6 +125,7 @@ public final class TitleMenu {
     public void close() {
         background.close();
         mainPage.close();
+        addressPage.close();
         packPage.close();
         if (logo != null) {
             logo.close();

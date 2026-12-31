@@ -21,6 +21,7 @@ final class TitleStyle {
     static final int BUTTON_LINE = 0xFFECDEFF;
     static final int BUTTON_SHADE = 0xFF8C68C8;
     static final int BUTTON_PROGRESS = 0xFF6A3FC0;
+    static final int SELECTION = 0xFF6A3FC0;
     static final int PROGRESS_TRACK = 0xC01C1332;
     static final int UNAVAILABLE_TINT = 0x60FFFFFF;
 

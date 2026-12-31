@@ -15,6 +15,14 @@ public record KeyPress(KeyEvent event) {
         return event.hasShiftDown();
     }
 
+    public boolean isPaste() {
+        return event.isPaste();
+    }
+
+    public boolean isSelectAll() {
+        return event.isSelectAll();
+    }
+
     public InputConstants.Key input() {
         return InputConstants.getKey(event);
     }

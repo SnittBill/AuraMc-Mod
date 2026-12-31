@@ -5,6 +5,10 @@ import net.minecraft.client.input.CharacterEvent;
 
 public record TypedCharacter(CharacterEvent event) {
 
+    public int codePoint() {
+        return event.codepoint();
+    }
+
     public boolean passTo(GuiEventListener target) {
         return target.charTyped(event);
     }

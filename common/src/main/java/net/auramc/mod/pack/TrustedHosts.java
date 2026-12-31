@@ -5,9 +5,8 @@ import net.auramc.mod.Endpoints;
 import java.net.URI;
 import java.util.Set;
 
-final class TrustedHosts {
+public final class TrustedHosts {
 
-    private static final String DOMAIN = "aura-game.pro";
     private static final String LOOPBACK = "127.0.0.1";
     private static final Set<String> SCHEMES = Set.of("https", "http");
 
@@ -21,10 +20,14 @@ final class TrustedHosts {
             if (host == null || uri.getUserInfo() != null || !SCHEMES.contains(uri.getScheme())) {
                 return false;
             }
-            return host.equals(DOMAIN) || host.endsWith("." + DOMAIN) || host.equals(LOOPBACK) && isLocalCatalog();
+            return isNetworkHost(host) || host.equals(LOOPBACK) && isLocalCatalog();
         } catch (IllegalArgumentException e) {
             return false;
         }
+    }
+
+    public static boolean isNetworkHost(String host) {
+        return host.equals(Endpoints.DOMAIN) || host.endsWith("." + Endpoints.DOMAIN);
     }
 
     private static boolean isLocalCatalog() {

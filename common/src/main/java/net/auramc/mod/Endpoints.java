@@ -2,7 +2,9 @@ package net.auramc.mod;
 
 public final class Endpoints {
 
-    public static final String SERVER = System.getProperty("auramc.server", "play.aura-game.pro");
+    public static final String DOMAIN = "aura-game.pro";
+
+    public static final String SERVER = System.getProperty("auramc.server", "play." + DOMAIN);
 
     public static final String PACK_CATALOG = System.getProperty("auramc.packs", "https://aura-game.pro/rp/mod.json");
 

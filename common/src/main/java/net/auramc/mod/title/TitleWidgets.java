@@ -63,16 +63,16 @@ final class TitleWidgets {
         return nextY(area);
     }
 
-    private Area rowArea(double y) {
+    Area rowArea(double y) {
         return Area.ofSize(frame.units(TitleStyle.LEFT), y, frame.units(TitleStyle.WIDTH),
                 frame.units(TitleStyle.ROW_HEIGHT));
     }
 
-    private double rowTextX(Area area, double glow) {
+    double rowTextX(Area area, double glow) {
         return area.left() + frame.units(TitleStyle.PADDING + TitleStyle.HOVER_SHIFT * glow);
     }
 
-    private double rowValueX(Area area, String value, double size) {
+    double rowValueX(Area area, String value, double size) {
         return area.right() - frame.units(TitleStyle.PADDING) - (frame.painter().textWidth(value) - 1) * size;
     }
 
@@ -90,7 +90,7 @@ final class TitleWidgets {
         return area.top() + Math.round((area.height() - TitleStyle.GLYPH_HEIGHT * size) / 2);
     }
 
-    private double nextY(Area area) {
+    double nextY(Area area) {
         return area.bottom() + frame.units(TitleStyle.GAP);
     }
 

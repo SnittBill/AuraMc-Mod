@@ -4,7 +4,9 @@ import net.auramc.mod.pack.PackVariant;
 
 public interface TitleActions {
 
-    void play();
+    boolean isValidAddress(String address);
+
+    void join(String address);
 
     void openOptions();
 
